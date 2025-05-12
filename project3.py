@@ -11,10 +11,28 @@
 # the 'grin' package, isolated in a way that allows you to unit test them.
 
 import grin
+from grin.parsing import *
 
+def get_inp():
+    final = []
+    curr = 1
+    while True:
+        line = input()
+        if line.strip() == '.':
+            break
+        else:
+            final.append(line)
+            try:
+                list(parse(final))
+            except:
+                raise GrinParseError('Invalid input', curr)
+        curr += 1
+    final = list(parse(final))
+    return final
 
 def main() -> None:
-    pass
+    inp = get_inp()
+
 
 
 if __name__ == '__main__':
