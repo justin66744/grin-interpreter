@@ -1,11 +1,12 @@
-from inputs_outputs import *
+from grin import GrinTokenKind
+from grin.inputs_outputs import *
 
-class Central:
+class Central(InputOutput):
     def __init__(self, lines):
         self._lines = lines
         self._vars = {}
         self._labels = {}
-        self._io = InputOutput(self)
+        super().__init__(self)
 
     def get_var(self, name):
         return self._vars.get(name, 0)
@@ -14,11 +15,15 @@ class Central:
         self._vars[name] = value
 
     def statement_handler(self, tokens):
-        start = tokens[0].text()
+        start = tokens[0].kind()
 
-        if start == 'PRINT':
-            self._io.output_print(tokens)
-        elif start == 'INNUM':
-            self._io.input_num(tokens)
-        elif start == 'INSTR':
-            self._io.input_string(tokens)
+        if start == GrinTokenKind.PRINT:
+            self.output_print(tokens)
+        elif start == GrinTokenKind.INNUM:
+            self.input_num(tokens)
+        elif start == GrinTokenKind.INSTR:
+            self.input_string(tokens)
+
+    def run(self):
+        for line in self._lines:
+            self.statement_handler(line)

@@ -12,6 +12,7 @@
 
 import grin
 from grin.parsing import *
+from grin.central import Central
 
 def get_inp():
     final = []
@@ -31,7 +32,9 @@ def get_inp():
     return final
 
 def main() -> None:
-    inp = get_inp()
+    inp = Central(get_inp())
+    inp.run()
+
 
 
 
