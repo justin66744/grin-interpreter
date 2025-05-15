@@ -9,6 +9,7 @@ class Central(InputOutput):
         self._labels = {}
         super().__init__(self)
         self._arith = Arithmetic(self)
+        self._curr_line_index = 0
 
     def get_var(self, name):
         return self._vars.get(name, 0)
@@ -26,6 +27,24 @@ class Central(InputOutput):
             final_val = value.value()
         self.set_var(initial_var, final_val)
 
+    def label(self, tokens):
+        label_name = tokens[1].text()
+        self._labels[label_name] = self._curr_line_index
+
+    def goto(self, tokens):
+        target = tokens[1]
+
+        if target.kind() == GrinTokenKind.IDENTIFIER:
+            target_val = self.get_var(target.text())
+        else:
+            target_val = target.value()
+
+        if isinstance(target_val, int):
+            return target_val
+        else:
+            label_name = target_val.strip('"') if isinstance(target_val, str) else target_val.text()
+            label_line = self._labels[label_name]
+            return label_line - self._curr_line_index
 
 
 
@@ -53,9 +72,24 @@ class Central(InputOutput):
         elif start == GrinTokenKind.DIV:
             res = self._arith.divide(tokens[1], tokens[2])
             self.set_var(tokens[1].text(), res)
+        elif start == GrinTokenKind.GOTO:
+            return self.goto(tokens)
 
 
     def run(self):
-        for line in self._lines:
-            self.statement_handler(line)
+        self._curr_line_index = 0
+
+        while self._curr_line_index < len(self._lines):
+            line = self._lines[self._curr_line_index]
+            res = self.statement_handler(line)
+
+            if isinstance(res, int):
+                self._curr_line_index += res
+            else:
+                self._curr_line_index += 1
+
+            if self._curr_line_index < 0:
+                self._curr_line_index = 0
+            elif self._curr_line_index >= len(self._lines):
+                break
 
