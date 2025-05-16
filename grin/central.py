@@ -1,8 +1,9 @@
 from grin import GrinTokenKind, GrinTokenCategory
 from grin.inputs_outputs import *
 from grin.arithmetic import *
+from grin.comparisons import *
 
-class Central(InputOutput, Arithmetic):
+class Central(InputOutput, Arithmetic, Comparisons):
     def __init__(self, lines):
         self._lines = lines
         self._vars = {}
@@ -40,6 +41,13 @@ class Central(InputOutput, Arithmetic):
     def goto(self, tokens):
         target = tokens[1]
 
+        if tokens[2].kind() == GrinTokenKind.IF:
+            x = tokens[3]
+            y = tokens[5]
+            op = tokens[4]
+            if self.eval_comp(x, y, op) is False:
+                return 1
+
         if target.kind() == GrinTokenKind.IDENTIFIER:
             target_val = self.get_var(target.text())
         else:
@@ -54,6 +62,13 @@ class Central(InputOutput, Arithmetic):
 
     def go_sub(self, tokens):
         target = tokens[1]
+
+        if tokens[2].kind() == GrinTokenKind.IF:
+            x = tokens[3]
+            y = tokens[5]
+            op = tokens[4]
+            if self.eval_comp(x, y, op) is False:
+                return 1
 
         self._go_sub_stack.append(self._curr_line_index + 1)
 
