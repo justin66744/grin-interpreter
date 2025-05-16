@@ -1,4 +1,5 @@
 from grin import GrinTokenKind
+from grin.exceptions import *
 
 class Arithmetic:
     def __init__(self, central_state):
@@ -17,6 +18,8 @@ class Arithmetic:
             return x + y
         elif isinstance(x, (int, float)) and isinstance(y, (int, float)):
             return x + y
+        else:
+            raise GrinInvalidOperandsError("Invalid operands; can't add")
 
     def subtract(self, x , y):
         x = self.operand(x)
@@ -24,6 +27,8 @@ class Arithmetic:
 
         if isinstance(x, (int, float)) and isinstance(y, (int, float)):
             return x - y
+        else:
+            raise GrinInvalidOperandsError("Invalid operands; can't subtract")
 
     def multiply(self, x, y):
         x = self.operand(x)
@@ -37,13 +42,20 @@ class Arithmetic:
                 return x * y
         elif isinstance(x, (int, float)) and isinstance(y, (int, float)):
             return x * y
+        else:
+            raise GrinInvalidOperandsError("Invalid operands; can't multiply")
 
     def divide(self, x, y):
         x = self.operand(x)
         y = self.operand(y)
 
+        if y == 0:
+            raise GrinDivisionByZeroError("Division by zero is not allowed")
+
         if isinstance(x, int) and isinstance(y, int):
             return x // y
         elif isinstance(x, (int, float)) and isinstance(y, (int , float)):
             return x / y
+        else:
+            raise GrinInvalidOperandsError("Invalid operands; can't divide")
 

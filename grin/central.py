@@ -98,7 +98,6 @@ class Central(InputOutput, Arithmetic, Comparisons):
     def statement_handler(self, tokens):
         start = tokens[0].kind()
 
-
         if start == GrinTokenKind.PRINT:
             self.output_print(tokens)
         elif start == GrinTokenKind.INNUM:

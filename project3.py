@@ -14,7 +14,7 @@ import grin
 from grin.parsing import *
 from grin.central import Central
 from grin.exceptions import *
-from grin.location import GrinLocation
+
 
 def get_inp():
     final = []
@@ -30,7 +30,7 @@ def get_inp():
             try:
                 final.append(line)
                 list(parse(final))
-            except:
+            except GrinParseError:
                 raise GrinInputError("Invalid input")
 
         curr += 1
