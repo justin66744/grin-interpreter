@@ -1,48 +1,52 @@
-class GrinInputError:
+class GrinError(Exception):
+    def __init__(self, message: str):
+        self.message = message
+        super().__init__(message)
+
+class GrinInputError(GrinError):
     pass
 
-class GrinEmptyProgramError:
+class GrinEmptyProgramError(GrinError):
     pass
 
-class GrinInvalidStatementError:
+class GrinInvalidStatementError(GrinError):
     pass
 
-class GrinInvalidINNUMError:
+class GrinInvalidINNUMError(GrinInputError):
     pass
 
-class GrinEmptyINNUMError:
+class GrinEmptyINNUMError(GrinInputError):
     pass
 
-class GrinNegativeJumpError:
+class GrinNegativeJumpError(GrinError):
     pass
 
-class GrinOutOfBoundsError:
+class GrinOutOfBoundsError(GrinError):
     pass
 
-class GrinInfiniteLoopError:
+class GrinInfiniteLoopError(GrinError):
     pass
 
-class GrinInvalidLabelError:
+class GrinInvalidLabelError(GrinError):
     pass
 
-class GrinInvalidJumpTypeError:
+class GrinInvalidJumpTypeError(GrinError):
     pass
 
-class GrinReturnNoGosubError:
+class GrinReturnNoGosubError(GrinError):
     pass
 
-class GrinDivisionByZeroError:
+class GrinDivisionByZeroError(GrinError):
     pass
 
-class GrinNegativeStrMultError:
+class GrinNegativeStrMultError(GrinError):
     pass
 
-class GrinInvalidOperandsError:
+class GrinInvalidOperandsError(GrinError):
     pass
 
-class GrinInvalidOperatorError:
+class GrinInvalidOperatorError(GrinError):
     pass
 
-class GrinInvalidComparisonError:
+class GrinInvalidComparisonError(GrinError):
     pass
-

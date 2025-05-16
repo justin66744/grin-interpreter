@@ -13,27 +13,38 @@
 import grin
 from grin.parsing import *
 from grin.central import Central
+from grin.exceptions import *
+from grin.location import GrinLocation
 
 def get_inp():
     final = []
     curr = 1
+
     while True:
         line = input()
+        if not line:
+            raise GrinEmptyProgramError("Program can't be empty")
         if line.strip() == '.':
             break
         else:
-            final.append(line)
             try:
+                final.append(line)
                 list(parse(final))
             except:
-                raise GrinParseError('Invalid input', curr)
+                raise GrinInputError("Invalid input")
+
         curr += 1
     final = list(parse(final))
     return final
 
+
 def main() -> None:
-    inp = Central(get_inp())
-    inp.run()
+    try:
+        inp = Central(get_inp())
+        inp.run()
+    except GrinError as e:
+        print(e)
+        return
 
 
 
