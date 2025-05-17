@@ -2,6 +2,7 @@ from grin import GrinTokenKind, GrinTokenCategory
 from grin.inputs_outputs import *
 from grin.arithmetic import *
 from grin.comparisons import *
+from grin.exceptions import *
 
 class Central(InputOutput, Arithmetic, Comparisons):
     def __init__(self, lines):
@@ -53,12 +54,27 @@ class Central(InputOutput, Arithmetic, Comparisons):
         else:
             target_val = target.value()
 
-        if isinstance(target_val, int):
-            return target_val
-        else:
+        try:
+            if isinstance(target_val, int):
+                if target_val == 0:
+                    raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
+                if target_val < 0:
+                    raise GrinNegativeJumpError("Can't jump in a negative direction")
+                return target_val
+
             label_name = target_val.strip('"') if isinstance(target_val, str) else target_val.text()
+            if label_name not in self._labels:
+                raise GrinInvalidLabelError("Label doesn't exist")
             label_line = self._labels[label_name]
-            return label_line - self._curr_line_index
+            jump = label_line - self._curr_line_index
+            if jump == 0:
+                raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
+            elif jump < 0:
+                raise GrinNegativeJumpError("Can't jump in a negative direction")
+            else:
+                return jump
+        except:
+            raise GrinInvalidJumpTypeError("Invalid jump target")
 
     def go_sub(self, tokens):
         target = tokens[1]
@@ -77,14 +93,31 @@ class Central(InputOutput, Arithmetic, Comparisons):
         else:
             target_val = target.value()
 
-        if isinstance(target_val, int):
-            return target_val
-        else:
+        try:
+            if isinstance(target_val, int):
+                if target_val == 0:
+                    raise GrinInfiniteLoopError("GOSUB 0 creates infinite loop")
+                if target_val < 0:
+                    raise GrinNegativeJumpError("Can't jump in a negative direction")
+                return target_val
+
             label_name = target_val.strip('"') if isinstance(target_val, str) else target_val.text()
+            if label_name not in self._labels:
+                raise GrinInvalidLabelError("Label doesn't exist")
             label_line = self._labels[label_name]
-            return label_line - self._curr_line_index
+            jump = label_line - self._curr_line_index
+            if jump == 0:
+                raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
+            elif jump < 0:
+                raise GrinNegativeJumpError("Can't jump in a negative direction")
+            else:
+                return jump
+        except:
+            raise GrinInvalidJumpTypeError("Invalid jump target")
 
     def return_to(self, tokens):
+        if not self._go_sub_stack:
+            raise GrinReturnNoGosubError("RETURN without corresponding GOSUB")
         return_line = self._go_sub_stack.pop()
         jumped_to = return_line - self._curr_line_index
 
@@ -139,11 +172,9 @@ class Central(InputOutput, Arithmetic, Comparisons):
             res = self.statement_handler(line)
 
             if isinstance(res, int):
-                self._curr_line_index += res
+                new_line = self._curr_line_index + res
+                if new_line < 0 or new_line >= len(self._lines):
+                    raise GrinOutOfBoundsError("Jump would go out of bounds")
+                self._curr_line_index = new_line
             else:
                 self._curr_line_index += 1
-
-            if self._curr_line_index < 0:
-                self._curr_line_index = 0
-            elif self._curr_line_index >= len(self._lines):
-                break

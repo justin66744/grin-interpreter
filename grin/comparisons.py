@@ -1,4 +1,5 @@
 from grin import GrinTokenKind, GrinTokenCategory
+from grin.exceptions import *
 
 
 class Comparisons:
@@ -17,25 +18,28 @@ class Comparisons:
         elif isinstance(x, str) and isinstance(y, str):
             return True
         else:
-            return False
+            raise GrinInvalidComparisonError("Can't compare these operands")
 
 
-    def eval_comp(self, x, y, operand):
+    def eval_comp(self, x, y, operator):
 
         x = self.get_val(x)
         y = self.get_val(y)
 
-        if operand.kind().category() == GrinTokenCategory.COMPARISON_OPERATOR:
+
+        if operator.kind().category() == GrinTokenCategory.COMPARISON_OPERATOR:
             if self.can_comp(x, y):
-                if operand.kind() == GrinTokenKind.EQUAL:
+                if operator.kind() == GrinTokenKind.EQUAL:
                     return x == y
-                elif operand.kind() == GrinTokenKind.NOT_EQUAL:
+                elif operator.kind() == GrinTokenKind.NOT_EQUAL:
                     return x != y
-                elif operand.kind() == GrinTokenKind.GREATER_THAN:
+                elif operator.kind() == GrinTokenKind.GREATER_THAN:
                     return x > y
-                elif operand.kind() == GrinTokenKind.LESS_THAN:
+                elif operator.kind() == GrinTokenKind.LESS_THAN:
                     return x < y
-                elif operand.kind() == GrinTokenKind.GREATER_THAN_OR_EQUAL:
+                elif operator.kind() == GrinTokenKind.GREATER_THAN_OR_EQUAL:
                     return x >= y
-                elif operand.kind() == GrinTokenKind.LESS_THAN_OR_EQUAL:
+                elif operator.kind() == GrinTokenKind.LESS_THAN_OR_EQUAL:
                     return x <= y
+        else:
+            raise GrinInvalidOperatorError("Invalid comparison operator")

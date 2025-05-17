@@ -12,12 +12,6 @@ class GrinEmptyProgramError(GrinError):
 class GrinInvalidStatementError(GrinError):
     pass
 
-class GrinInvalidINNUMError(GrinInputError):
-    pass
-
-class GrinEmptyINNUMError(GrinInputError):
-    pass
-
 class GrinNegativeJumpError(GrinError):
     pass
 

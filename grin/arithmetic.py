@@ -37,9 +37,13 @@ class Arithmetic:
         if isinstance(x, int) and isinstance(y, str):
             if x > 0:
                 return x * y
+            else:
+                raise GrinNegativeStrMultError("Can't multiply a string negatively")
         elif isinstance(x, str) and isinstance(y, int):
             if y > 0:
                 return x * y
+            else:
+                raise GrinNegativeStrMultError("Can't multiply a string negatively")
         elif isinstance(x, (int, float)) and isinstance(y, (int, float)):
             return x * y
         else:
