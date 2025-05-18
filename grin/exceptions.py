@@ -9,7 +9,7 @@ class GrinInputError(GrinError):
 class GrinEmptyProgramError(GrinError):
     pass
 
-class GrinInvalidStatementError(GrinError):
+class GrinINNUMError(GrinError):
     pass
 
 class GrinNegativeJumpError(GrinError):
