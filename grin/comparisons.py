@@ -41,5 +41,3 @@ class Comparisons:
                     return x >= y
                 elif operator.kind() == GrinTokenKind.LESS_THAN_OR_EQUAL:
                     return x <= y
-        else:
-            raise GrinInvalidOperatorError("Invalid comparison operator")

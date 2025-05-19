@@ -6,7 +6,6 @@ import contextlib
 
 class TestArithmetic(unittest.TestCase):
 
-    # Basic arithmetic operations
     def test_valid_add(self):
         inp = "LET A 5\nLET B 5\nADD A B\nPRINT A"
         run = list(parse(inp.split('\n')))
