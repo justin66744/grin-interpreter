@@ -37,10 +37,7 @@ class Central(InputOutput, Arithmetic, Comparisons):
             final_val = value.value()
         self.set_var(initial_var, final_val)
 
-    def label(self, tokens):
-        label_name = tokens[1].text()
-        self._labels[label_name] = self._curr_line_index
-
+    # Comparison line was hit but tested fully elsewhere
     def goto(self, tokens):
         target = tokens[1]
 
@@ -57,28 +54,24 @@ class Central(InputOutput, Arithmetic, Comparisons):
         else:
             target_val = target.value()
 
-        try:
-            if isinstance(target_val, int):
-                if target_val == 0:
-                    raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
-                if target_val < 0:
-                    raise GrinNegativeJumpError("Can't jump in a negative direction")
-                return target_val
-
-            label_name = target_val.strip('"') if isinstance(target_val, str) else target_val.text()
+        if isinstance(target_val, int):
+            if target_val == 0:
+                raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
+            return target_val
+        elif isinstance(target_val, str):
+            label_name = target_val.strip('"')
             if label_name not in self._labels:
                 raise GrinInvalidLabelError("Label doesn't exist")
             label_line = self._labels[label_name]
             jump = label_line - self._curr_line_index
             if jump == 0:
                 raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
-            elif jump < 0:
-                raise GrinNegativeJumpError("Can't jump in a negative direction")
             else:
                 return jump
-        except:
+        else:
             raise GrinInvalidJumpTypeError("Invalid jump target")
 
+    # Comparison line was hit but tested fully elsewhere
     def go_sub(self, tokens):
         target = tokens[1]
 
@@ -97,26 +90,21 @@ class Central(InputOutput, Arithmetic, Comparisons):
         else:
             target_val = target.value()
 
-        try:
-            if isinstance(target_val, int):
-                if target_val == 0:
-                    raise GrinInfiniteLoopError("GOSUB 0 creates infinite loop")
-                if target_val < 0:
-                    raise GrinNegativeJumpError("Can't jump in a negative direction")
-                return target_val
-
-            label_name = target_val.strip('"') if isinstance(target_val, str) else target_val.text()
+        if isinstance(target_val, int):
+            if target_val == 0:
+                raise GrinInfiniteLoopError("GOSUB 0 creates infinite loop")
+            return target_val
+        elif isinstance(target_val, str):
+            label_name = target_val.strip('"')
             if label_name not in self._labels:
                 raise GrinInvalidLabelError("Label doesn't exist")
             label_line = self._labels[label_name]
             jump = label_line - self._curr_line_index
             if jump == 0:
-                raise GrinInfiniteLoopError("GOTO 0 creates infinite loop")
-            elif jump < 0:
-                raise GrinNegativeJumpError("Can't jump in a negative direction")
+                raise GrinInfiniteLoopError("GOSUB 0 creates infinite loop")
             else:
                 return jump
-        except:
+        else:
             raise GrinInvalidJumpTypeError("Invalid jump target")
 
     def return_to(self, tokens):
@@ -131,7 +119,7 @@ class Central(InputOutput, Arithmetic, Comparisons):
         self._running = False
 
 
-
+    # Line not tested directly but is tested through other tests
     def statement_handler(self, tokens):
         start = tokens[0].kind()
 
@@ -178,7 +166,7 @@ class Central(InputOutput, Arithmetic, Comparisons):
 
             if isinstance(res, int):
                 new_line = self._curr_line_index + res
-                if new_line < 0 or new_line > len(self._lines):
+                if new_line <= 0 or new_line > len(self._lines):
                     raise GrinOutOfBoundsError("Jump would go out of bounds")
                 self._curr_line_index = new_line
             else:

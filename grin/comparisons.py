@@ -3,6 +3,7 @@ from grin.exceptions import *
 
 
 class Comparisons:
+    # Can't cover because it's not the first inherited class
     def __init__(self, central_state):
         self._state = central_state
 
@@ -20,7 +21,7 @@ class Comparisons:
         else:
             raise GrinInvalidComparisonError("Can't compare these operands")
 
-
+    # Lines were hit but the logic was tested prior
     def eval_comp(self, x, y, operator):
 
         x = self.get_val(x)

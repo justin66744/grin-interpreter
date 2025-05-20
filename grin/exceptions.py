@@ -12,9 +12,6 @@ class GrinEmptyProgramError(GrinError):
 class GrinINNUMError(GrinError):
     pass
 
-class GrinNegativeJumpError(GrinError):
-    pass
-
 class GrinOutOfBoundsError(GrinError):
     pass
 

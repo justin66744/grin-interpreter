@@ -2,6 +2,7 @@ from grin import GrinTokenKind
 from grin.exceptions import *
 
 class Arithmetic:
+    # Can't cover because it's not the first inherited class
     def __init__(self, central_state):
         self._state = central_state
 
