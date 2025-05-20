@@ -12,12 +12,14 @@ class Central(InputOutput, Arithmetic, Comparisons):
         self._go_sub_stack = []
         super().__init__(self)
         self._curr_line_index = 0
-        i = 0
-        for line in self._lines:
-            if len(line) > 1 and line[0].kind() == GrinTokenKind.IDENTIFIER and line[1].kind() == GrinTokenKind.COLON:
-                label_name = line[0].text()
-                self._labels[label_name] = i
-            i += 1
+        ind = 0
+        for i in range(len(self._lines)):
+            if len(self._lines[i]) > 1 and self._lines[i][1].kind() == GrinTokenKind.COLON:
+                label_name = self._lines[i][0].text()
+                self._labels[label_name] = ind
+                self._lines[i] = self._lines[i][2:]
+            ind += 1
+        self._running = True
 
     def get_var(self, name):
         return self._vars.get(name, 0)
@@ -42,12 +44,13 @@ class Central(InputOutput, Arithmetic, Comparisons):
     def goto(self, tokens):
         target = tokens[1]
 
-        if tokens[2].kind() == GrinTokenKind.IF:
-            x = tokens[3]
-            y = tokens[5]
-            op = tokens[4]
-            if self.eval_comp(x, y, op) is False:
-                return 1
+        if len(tokens) > 2:
+            if tokens[2].kind() == GrinTokenKind.IF:
+                x = tokens[3]
+                y = tokens[5]
+                op = tokens[4]
+                if self.eval_comp(x, y, op) is False:
+                    return 1
 
         if target.kind() == GrinTokenKind.IDENTIFIER:
             target_val = self.get_var(target.text())
@@ -79,12 +82,13 @@ class Central(InputOutput, Arithmetic, Comparisons):
     def go_sub(self, tokens):
         target = tokens[1]
 
-        if tokens[2].kind() == GrinTokenKind.IF:
-            x = tokens[3]
-            y = tokens[5]
-            op = tokens[4]
-            if self.eval_comp(x, y, op) is False:
-                return 1
+        if len(tokens) > 2:
+            if tokens[2].kind() == GrinTokenKind.IF:
+                x = tokens[3]
+                y = tokens[5]
+                op = tokens[4]
+                if self.eval_comp(x, y, op) is False:
+                    return 1
 
         self._go_sub_stack.append(self._curr_line_index + 1)
 
@@ -123,8 +127,8 @@ class Central(InputOutput, Arithmetic, Comparisons):
 
         return jumped_to
 
-    def end(self, tokens):
-        return len(self._lines)
+    def end(self):
+        self._running = False
 
 
 
@@ -158,7 +162,7 @@ class Central(InputOutput, Arithmetic, Comparisons):
         elif start == GrinTokenKind.RETURN:
             return self.return_to(tokens)
         elif start == GrinTokenKind.END:
-            return self.end(tokens)
+            return self.end()
 
 
 
@@ -167,13 +171,14 @@ class Central(InputOutput, Arithmetic, Comparisons):
         self._curr_line_index = 0
         self._go_sub_stack = []
 
-        while self._curr_line_index < len(self._lines):
+
+        while self._running and self._curr_line_index < len(self._lines):
             line = self._lines[self._curr_line_index]
             res = self.statement_handler(line)
 
             if isinstance(res, int):
                 new_line = self._curr_line_index + res
-                if new_line < 0 or new_line >= len(self._lines):
+                if new_line < 0 or new_line > len(self._lines):
                     raise GrinOutOfBoundsError("Jump would go out of bounds")
                 self._curr_line_index = new_line
             else:
